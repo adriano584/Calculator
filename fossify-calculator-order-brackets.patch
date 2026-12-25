@@ -1,18 +1,26 @@
 diff --git a/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt b/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
-index 063e610..cf1c940 100644
+index 063e610..cbc13ea 100644
 --- a/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
 +++ b/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
-@@ -75,6 +75,8 @@ class MainActivity : SimpleActivity(), Calculator {
+@@ -75,6 +75,7 @@ class MainActivity : SimpleActivity(), Calculator {
          binding.btnPercent?.setOnClickOperation(PERCENT)
          binding.btnPower?.setOnClickOperation(POWER)
          binding.btnRoot?.setOnClickOperation(ROOT)
-+        binding.btnOpen?.setVibratingOnClickListener { calc.handleParenthesis(true) }
-+        binding.btnClose?.setVibratingOnClickListener { calc.handleParenthesis(false) }
++        binding.btnBrackets?.setVibratingOnClickListener { calc.handleBrackets() }
          binding.btnMinus?.setOnLongClickListener { calc.turnToNegative() }
          binding.btnClear?.setVibratingOnClickListener { calc.handleClear() }
          binding.btnClear?.setOnLongClickListener {
+@@ -116,7 +117,7 @@ class MainActivity : SimpleActivity(), Calculator {
+ 
+         binding.apply {
+             arrayOf(
+-                btnPercent, btnPower, btnRoot, btnClear, btnReset, btnDivide, btnMultiply, btnPlus,
++                btnBrackets, btnPercent, btnPower, btnRoot, btnClear, btnReset, btnDivide, btnMultiply, btnPlus,
+                 btnMinus, btnEquals, btnDecimal
+             ).forEach {
+                 it?.background = ResourcesCompat.getDrawable(
 diff --git a/app/src/main/kotlin/org/fossify/math/helpers/CalculatorImpl.kt b/app/src/main/kotlin/org/fossify/math/helpers/CalculatorImpl.kt
-index d422a89..b412250 100644
+index d422a89..23a1aa8 100644
 --- a/app/src/main/kotlin/org/fossify/math/helpers/CalculatorImpl.kt
 +++ b/app/src/main/kotlin/org/fossify/math/helpers/CalculatorImpl.kt
 @@ -1,7 +1,6 @@
@@ -31,7 +39,7 @@ index d422a89..b412250 100644
  
  class CalculatorImpl(
      calculator: Calculator,
-@@ -16,475 +16,173 @@ class CalculatorImpl(
+@@ -16,475 +16,174 @@ class CalculatorImpl(
      calculatorState: String = ""
  ) {
      private var callback: Calculator? = calculator
@@ -228,14 +236,15 @@ index d422a89..b412250 100644
 -        } else if(operation != PERCENT) {
 -            lastKey = operation
 -            lastOperation = operation
-+    fun handleParenthesis(open: Boolean) {
-+        if (open) {
++    // closes an open bracket after a value, otherwise opens a new one
++    fun handleBrackets() {
++        val hasOpen = formula.count { it == '(' } > formula.count { it == ')' }
++        if (!justEvaluated && hasOpen && endsWithValue()) {
++            formula += ")"
++        } else {
 +            startTyping()
 +            if (endsWithValue()) formula += "×"
 +            formula += "("
-+        } else if (endsWithValue() && formula.count { it == '(' } > formula.count { it == ')' }) {
-+            justEvaluated = false
-+            formula += ")"
          }
 -
 -        showNewResult(inputDisplayedFormula)
@@ -728,55 +737,39 @@ index 0000000..137f132
 +    }
 +}
 diff --git a/app/src/main/res/layout-land/activity_main.xml b/app/src/main/res/layout-land/activity_main.xml
-index c3265bf..9422e38 100644
+index c3265bf..c71e507 100644
 --- a/app/src/main/res/layout-land/activity_main.xml
 +++ b/app/src/main/res/layout-land/activity_main.xml
-@@ -255,6 +255,22 @@
+@@ -255,6 +255,14 @@
                      android:layout_weight="1"
                      android:text="+" />
  
 +                <TextView
-+                    android:id="@+id/btn_open"
++                    android:id="@+id/btn_brackets"
 +                    style="@style/MyButton"
 +                    android:layout_width="match_parent"
 +                    android:layout_height="match_parent"
 +                    android:layout_weight="1"
-+                    android:text="(" />
-+
-+                <TextView
-+                    android:id="@+id/btn_close"
-+                    style="@style/MyButton"
-+                    android:layout_width="match_parent"
-+                    android:layout_height="match_parent"
-+                    android:layout_weight="1"
-+                    android:text=")" />
++                    android:text="( )" />
 +
                  <TextView
                      android:id="@+id/btn_percent"
                      style="@style/MyButton"
 diff --git a/app/src/main/res/layout/view_calculator.xml b/app/src/main/res/layout/view_calculator.xml
-index 71b1882..cd25288 100644
+index 71b1882..0c39306 100644
 --- a/app/src/main/res/layout/view_calculator.xml
 +++ b/app/src/main/res/layout/view_calculator.xml
-@@ -40,6 +40,22 @@
+@@ -40,6 +40,14 @@
          android:layout_weight="2"
          android:orientation="horizontal">
  
 +        <TextView
-+            android:id="@+id/btn_open"
++            android:id="@+id/btn_brackets"
 +            style="@style/MyButton"
 +            android:layout_width="match_parent"
 +            android:layout_height="match_parent"
 +            android:layout_weight="1"
-+            android:text="(" />
-+
-+        <TextView
-+            android:id="@+id/btn_close"
-+            style="@style/MyButton"
-+            android:layout_width="match_parent"
-+            android:layout_height="match_parent"
-+            android:layout_weight="1"
-+            android:text=")" />
++            android:text="( )" />
 +
          <TextView
              android:id="@+id/btn_percent"
